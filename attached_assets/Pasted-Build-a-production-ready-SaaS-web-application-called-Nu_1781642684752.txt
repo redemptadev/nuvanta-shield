@@ -1,0 +1,124 @@
+Build a production-ready SaaS web application called "Nuvanta Shield".
+
+Nuvanta Shield is a cybersecurity monitoring and compliance platform designed for small and medium-sized businesses (SMEs).
+
+The platform should have a modern enterprise-grade UI similar to CrowdStrike, Datadog, Microsoft Defender, and Stripe Dashboard.
+
+TECH STACK:
+- React
+- TypeScript
+- Tailwind CSS
+- Express.js backend
+- MongoDB database
+- WebSocket support for real-time updates
+
+DESIGN:
+- Professional cybersecurity theme
+- Dark mode by default
+- Modern dashboard cards
+- Responsive desktop and mobile layouts
+- Clean typography
+- Enterprise SaaS aesthetics
+- Blue, slate, and subtle teal accents
+- Premium startup feel
+
+PAGES:
+
+1. Dashboard
+- Security posture score (0-100)
+- Active threats count
+- Protected assets count
+- Compliance score
+- Risk trend chart
+- Security events chart
+- Recent alerts feed
+- Threat severity breakdown
+- System health overview
+
+2. Threat Monitoring
+- Real-time security alerts
+- Alert severity levels (Critical, High, Medium, Low)
+- Alert filtering and search
+- Alert details panel
+- Incident timeline
+
+3. Asset Management
+- List of protected assets
+- Servers
+- Workstations
+- APIs
+- Cloud resources
+- Asset health status
+- Last scan date
+- Risk level per asset
+
+4. Compliance Center
+- Compliance checklist tracker
+- ISO 27001 readiness score
+- SOC 2 readiness score
+- GDPR readiness score
+- Progress indicators
+- Outstanding compliance tasks
+
+5. Reports
+- Security summary reports
+- Compliance reports
+- Risk assessment reports
+- Export report buttons
+
+6. Settings
+- Company profile
+- Notification preferences
+- Alert thresholds
+- Team management
+
+FEATURES:
+- Role-based dashboard layout
+- Real-time notifications using WebSockets
+- Interactive charts and graphs
+- Search functionality
+- Filtering functionality
+- Loading states
+- Empty states
+- Error states
+- Mock data throughout the application
+
+DATABASE STRUCTURE:
+
+Users
+- id
+- company_name
+- email
+- role
+- created_at
+
+Assets
+- id
+- name
+- type
+- status
+- risk_level
+- last_scan
+
+Alerts
+- id
+- title
+- severity
+- description
+- created_at
+
+Compliance
+- id
+- framework
+- score
+- tasks_completed
+- total_tasks
+
+OUTPUT REQUIREMENTS:
+- Generate all pages
+- Generate reusable components
+- Generate realistic cybersecurity mock data
+- Generate charts with sample data
+- Use TypeScript types throughout
+- Follow modern React best practices
+- Create a portfolio-quality SaaS product that looks ready for real customers

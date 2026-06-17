@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: Nuvanta Shield API specification
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: dashboard
+    description: Dashboard summary and analytics
+  - name: threats
+    description: Threat monitoring and alerts
+  - name: assets
+    description: Asset management
+  - name: compliance
+    description: Compliance center
+  - name: reports
+    description: Security reports
+  - name: settings
+    description: Settings and configuration
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,434 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get security posture summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/risk-trend:
+    get:
+      operationId: getRiskTrend
+      tags: [dashboard]
+      summary: Get risk trend chart data (last 30 days)
+      responses:
+        "200":
+          description: Risk trend data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/RiskTrendPoint"
+
+  /dashboard/events:
+    get:
+      operationId: getSecurityEvents
+      tags: [dashboard]
+      summary: Get security events chart data (last 7 days)
+      responses:
+        "200":
+          description: Security events data
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SecurityEventPoint"
+
+  /dashboard/severity-breakdown:
+    get:
+      operationId: getSeverityBreakdown
+      tags: [dashboard]
+      summary: Get threat severity breakdown
+      responses:
+        "200":
+          description: Severity breakdown
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/SeverityCount"
+
+  /threats:
+    get:
+      operationId: listThreats
+      tags: [threats]
+      summary: List security alerts
+      parameters:
+        - name: severity
+          in: query
+          schema:
+            type: string
+            enum: [critical, high, medium, low]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [open, investigating, resolved]
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+      responses:
+        "200":
+          description: List of threats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ThreatList"
+
+  /threats/{id}:
+    get:
+      operationId: getThreat
+      tags: [threats]
+      summary: Get threat details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Threat details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Threat"
+        "404":
+          description: Not found
+
+  /threats/{id}/resolve:
+    post:
+      operationId: resolveThreat
+      tags: [threats]
+      summary: Resolve a threat
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ResolveInput"
+      responses:
+        "200":
+          description: Threat resolved
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Threat"
+        "404":
+          description: Not found
+
+  /assets:
+    get:
+      operationId: listAssets
+      tags: [assets]
+      summary: List protected assets
+      parameters:
+        - name: type
+          in: query
+          schema:
+            type: string
+            enum: [server, workstation, api, cloud]
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [healthy, warning, critical, offline]
+        - name: search
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: List of assets
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Asset"
+
+    post:
+      operationId: createAsset
+      tags: [assets]
+      summary: Add a new asset
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetInput"
+      responses:
+        "201":
+          description: Asset created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+
+  /assets/{id}:
+    get:
+      operationId: getAsset
+      tags: [assets]
+      summary: Get asset details
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Asset details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: Not found
+
+    patch:
+      operationId: updateAsset
+      tags: [assets]
+      summary: Update an asset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/AssetUpdate"
+      responses:
+        "200":
+          description: Asset updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Asset"
+        "404":
+          description: Not found
+
+    delete:
+      operationId: deleteAsset
+      tags: [assets]
+      summary: Remove an asset
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Asset deleted
+        "404":
+          description: Not found
+
+  /compliance:
+    get:
+      operationId: listCompliance
+      tags: [compliance]
+      summary: List compliance frameworks
+      responses:
+        "200":
+          description: List of compliance frameworks
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ComplianceFramework"
+
+  /compliance/{id}:
+    get:
+      operationId: getCompliance
+      tags: [compliance]
+      summary: Get compliance framework details with tasks
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Compliance framework details
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceDetail"
+        "404":
+          description: Not found
+
+  /compliance/{id}/tasks/{taskId}/complete:
+    post:
+      operationId: completeComplianceTask
+      tags: [compliance]
+      summary: Mark a compliance task as complete
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Task completed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ComplianceTask"
+
+  /reports:
+    get:
+      operationId: listReports
+      tags: [reports]
+      summary: List available reports
+      responses:
+        "200":
+          description: List of reports
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Report"
+
+    post:
+      operationId: generateReport
+      tags: [reports]
+      summary: Generate a new report
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReportInput"
+      responses:
+        "201":
+          description: Report generated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Report"
+
+  /settings:
+    get:
+      operationId: getSettings
+      tags: [settings]
+      summary: Get company settings
+      responses:
+        "200":
+          description: Settings
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+    patch:
+      operationId: updateSettings
+      tags: [settings]
+      summary: Update settings
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SettingsUpdate"
+      responses:
+        "200":
+          description: Settings updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Settings"
+
+  /settings/team:
+    get:
+      operationId: listTeamMembers
+      tags: [settings]
+      summary: List team members
+      responses:
+        "200":
+          description: Team members
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/TeamMember"
+
+    post:
+      operationId: inviteTeamMember
+      tags: [settings]
+      summary: Invite a team member
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/TeamMemberInput"
+      responses:
+        "201":
+          description: Team member invited
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TeamMember"
+
+  /settings/team/{memberId}:
+    delete:
+      operationId: removeTeamMember
+      tags: [settings]
+      summary: Remove a team member
+      parameters:
+        - name: memberId
+          in: path
+          required: true
+          schema:
+            type: string
+      responses:
+        "204":
+          description: Member removed
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +473,359 @@ components:
       required:
         - status
 
+    DashboardSummary:
+      type: object
+      required:
+        - securityPostureScore
+        - activeThreats
+        - protectedAssets
+        - complianceScore
+        - criticalThreats
+        - highThreats
+        - mediumThreats
+        - lowThreats
+        - systemHealthScore
+      properties:
+        securityPostureScore:
+          type: integer
+        activeThreats:
+          type: integer
+        protectedAssets:
+          type: integer
+        complianceScore:
+          type: integer
+        criticalThreats:
+          type: integer
+        highThreats:
+          type: integer
+        mediumThreats:
+          type: integer
+        lowThreats:
+          type: integer
+        systemHealthScore:
+          type: integer
+
+    RiskTrendPoint:
+      type: object
+      required: [date, score]
+      properties:
+        date:
+          type: string
+        score:
+          type: integer
+
+    SecurityEventPoint:
+      type: object
+      required: [date, critical, high, medium, low]
+      properties:
+        date:
+          type: string
+        critical:
+          type: integer
+        high:
+          type: integer
+        medium:
+          type: integer
+        low:
+          type: integer
+
+    SeverityCount:
+      type: object
+      required: [severity, count, percentage]
+      properties:
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        count:
+          type: integer
+        percentage:
+          type: number
+
+    Threat:
+      type: object
+      required: [id, title, severity, status, description, source, affectedAsset, createdAt, updatedAt]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        severity:
+          type: string
+          enum: [critical, high, medium, low]
+        status:
+          type: string
+          enum: [open, investigating, resolved]
+        description:
+          type: string
+        source:
+          type: string
+        affectedAsset:
+          type: string
+        mitigationSteps:
+          type: ["string", "null"]
+        resolvedAt:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+        updatedAt:
+          type: string
+
+    ThreatList:
+      type: object
+      required: [items, total, page, limit]
+      properties:
+        items:
+          type: array
+          items:
+            $ref: "#/components/schemas/Threat"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+
+    ResolveInput:
+      type: object
+      properties:
+        mitigationSteps:
+          type: string
+
+    Asset:
+      type: object
+      required: [id, name, type, status, riskLevel, ipAddress, lastScan, createdAt]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        type:
+          type: string
+          enum: [server, workstation, api, cloud]
+        status:
+          type: string
+          enum: [healthy, warning, critical, offline]
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        ipAddress:
+          type: string
+        location:
+          type: ["string", "null"]
+        lastScan:
+          type: string
+        vulnerabilities:
+          type: integer
+        createdAt:
+          type: string
+
+    AssetInput:
+      type: object
+      required: [name, type, ipAddress]
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [server, workstation, api, cloud]
+        ipAddress:
+          type: string
+        location:
+          type: string
+
+    AssetUpdate:
+      type: object
+      properties:
+        name:
+          type: string
+        status:
+          type: string
+          enum: [healthy, warning, critical, offline]
+        riskLevel:
+          type: string
+          enum: [low, medium, high, critical]
+        location:
+          type: string
+
+    ComplianceFramework:
+      type: object
+      required: [id, framework, score, tasksCompleted, totalTasks, status, lastUpdated]
+      properties:
+        id:
+          type: string
+        framework:
+          type: string
+          enum: [ISO27001, SOC2, GDPR, HIPAA, PCIDSS]
+        score:
+          type: integer
+        tasksCompleted:
+          type: integer
+        totalTasks:
+          type: integer
+        status:
+          type: string
+          enum: [compliant, in_progress, non_compliant]
+        lastUpdated:
+          type: string
+
+    ComplianceTask:
+      type: object
+      required: [id, title, description, priority, completed]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        completed:
+          type: boolean
+        completedAt:
+          type: ["string", "null"]
+
+    ComplianceDetail:
+      type: object
+      required: [id, framework, score, tasksCompleted, totalTasks, status, lastUpdated, tasks]
+      properties:
+        id:
+          type: string
+        framework:
+          type: string
+        score:
+          type: integer
+        tasksCompleted:
+          type: integer
+        totalTasks:
+          type: integer
+        status:
+          type: string
+        lastUpdated:
+          type: string
+        tasks:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComplianceTask"
+
+    Report:
+      type: object
+      required: [id, title, type, status, createdAt, period]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        type:
+          type: string
+          enum: [security_summary, compliance, risk_assessment, incident]
+        status:
+          type: string
+          enum: [ready, generating, failed]
+        createdAt:
+          type: string
+        period:
+          type: string
+        downloadUrl:
+          type: ["string", "null"]
+
+    ReportInput:
+      type: object
+      required: [type, period]
+      properties:
+        type:
+          type: string
+          enum: [security_summary, compliance, risk_assessment, incident]
+        period:
+          type: string
+
+    Settings:
+      type: object
+      required: [companyName, email, industry, alertThresholds, notifications]
+      properties:
+        companyName:
+          type: string
+        email:
+          type: string
+        industry:
+          type: string
+        timezone:
+          type: string
+        alertThresholds:
+          $ref: "#/components/schemas/AlertThresholds"
+        notifications:
+          $ref: "#/components/schemas/NotificationPreferences"
+
+    AlertThresholds:
+      type: object
+      required: [critical, high, medium, low]
+      properties:
+        critical:
+          type: integer
+        high:
+          type: integer
+        medium:
+          type: integer
+        low:
+          type: integer
+
+    NotificationPreferences:
+      type: object
+      required: [emailAlerts, slackAlerts, criticalOnly, weeklyReport]
+      properties:
+        emailAlerts:
+          type: boolean
+        slackAlerts:
+          type: boolean
+        criticalOnly:
+          type: boolean
+        weeklyReport:
+          type: boolean
+
+    SettingsUpdate:
+      type: object
+      properties:
+        companyName:
+          type: string
+        email:
+          type: string
+        industry:
+          type: string
+        timezone:
+          type: string
+        alertThresholds:
+          $ref: "#/components/schemas/AlertThresholds"
+        notifications:
+          $ref: "#/components/schemas/NotificationPreferences"
+
+    TeamMember:
+      type: object
+      required: [id, email, role, status, joinedAt]
+      properties:
+        id:
+          type: string
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, analyst, viewer]
+        status:
+          type: string
+          enum: [active, pending, inactive]
+        joinedAt:
+          type: string
+
+    TeamMemberInput:
+      type: object
+      required: [email, role]
+      properties:
+        email:
+          type: string
+        name:
+          type: string
+        role:
+          type: string
+          enum: [admin, analyst, viewer]
